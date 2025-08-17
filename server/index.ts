@@ -13,26 +13,6 @@ if (!process.env.MONGODB_URI) {
 
 const db = new MongoClient(process.env.MONGODB_URI).db("chat");
 
-app.post('/register', async (req, res) => {
-    const { username, password, publicKey } = req.body as { username?: string, password?: string, publicKey?: string };
-
-    if (!username || !password || !publicKey) {
-        return res.status(400).send('username, password, and publicKey are required');
-    }
-
-    if (await db.collection("users").findOne({ username })) {
-        return res.status(400).send('User already exists');
-    }
-
-    await db.collection("users").insertOne({
-        username,
-        password: await Bun.password.hash(password),
-        publicKey
-    });
-
-    return res.send('User registered successfully');
-});
-
 app.post('/login', async (req, res) => {
     const { username, password } = req.body as { username?: string, password?: string };
 
@@ -115,6 +95,29 @@ io.on('connection', (socket) => {
         });
 
         socket.broadcast.emit('broadcast', data.username, data.encryptedMessage);
+    });
+
+    socket.on('register', async (data: {
+        username: string,
+        password: string,
+        publicKey: string
+    }) => {
+        if (!data.username || !data.password || !data.publicKey) {
+            return socket.emit('register-status', { code: 400, message: 'username, password, and publicKey are required' });
+        }
+
+        if (await db.collection("users").findOne({ username: data.username })) {
+            return socket.emit('register-status', { code: 400, message: 'User already exists' });
+        }
+
+        await db.collection("users").insertOne({
+            username: data.username,
+            password: await Bun.password.hash(data.password),
+            publicKey: data.publicKey
+        });
+
+        socket.emit('register-status', { code: 200, message: 'User registered successfully' });
+        socket.broadcast.emit('new-user', { username: data.username, publicKey: data.publicKey });
     });
 
     socket.on('disconnect', () => {

@@ -1,8 +1,7 @@
-import type { Socket } from "socket.io-client";
-import { publicEncrypt } from 'crypto';
 import { context, hybridEncrypt, log } from "./utils";
+import { socket } from './index'
 
-export const broadcast = async (message: string, socket: Socket) => {
+export const broadcast = async (message: string) => {
 
     if (!context.username) {
         return log('You must be logged in to broadcast messages.');

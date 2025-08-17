@@ -6,10 +6,12 @@ out
 dist
 *.tgz
 bun.lock 
+client
 
 # code coverage
 coverage
 *.lcov
+keys/
 
 # logs
 logs

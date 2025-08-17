@@ -1,8 +1,8 @@
-import type { Socket } from "socket.io-client";
 import { generateKeyPairSync } from 'crypto';
 import { context, log } from "./utils";
+import { socket } from './index'
 
-export const register = async (input: string, socket: Socket) => {
+export const register = async (input: string) => {
     const [_, username, password] = input.split(' ');
 
     if (!username || !password) {
@@ -21,31 +21,25 @@ export const register = async (input: string, socket: Socket) => {
         }
     });
 
-    const registerRes = await fetch(`${process.env.HTTP_ENDPOINT}/register`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-            username,
-            password,
-            publicKey
-        })
+    socket.emit('register', {
+        username,
+        password,
+        publicKey
     });
 
-    if (!registerRes.ok) {
-        return log('Error registering user: ' + await registerRes.text());
-    }
-
-    Bun.write(`keys/${username}.private.pem`, privateKey);
-    Bun.write(`keys/${username}.public.pem`, publicKey);
-
-    context.username = username;
-    context.password = password;
-    context.privateKey = privateKey;
-    context.publicKeys = await fetch(`${process.env.HTTP_ENDPOINT}/public_keys`)
-        .then(res => res.json())
-        .then(data => data as Array<{ username: string, publicKey: string }>);
-
-    log('User registered successfully');
+    socket.once('register-status', async (status: { code: number, message: string }) => {
+        if (status.code === 200) {
+            log('Registration successful');
+            context.username = username;
+            context.password = password;
+            context.privateKey = privateKey;
+            Bun.write(`keys/${username}.private.pem`, privateKey);
+            Bun.write(`keys/${username}.public.pem`, publicKey);
+            context.publicKeys = await fetch(`${process.env.HTTP_ENDPOINT}/public_keys`)
+                .then(res => res.json())
+                .then(data => data as Array<{ username: string, publicKey: string }>);
+        } else {
+            log('Registration failed: ' + status.message);
+        }
+    });
 };

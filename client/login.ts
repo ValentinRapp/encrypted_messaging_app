@@ -1,8 +1,8 @@
-import type { Socket } from "socket.io-client";
 import { context, log } from "./utils";
 import { fetchMessages } from "./fetch_messages";
+import { socket } from './index'
 
-export const login = async (input: string, socket: Socket) => {
+export const login = async (input: string) => {
     const [_, username, password] = input.split(' ');
 
     if (!username || !password) {

@@ -6,6 +6,7 @@ out
 dist
 *.tgz
 bun.lock
+server
 
 # code coverage
 coverage

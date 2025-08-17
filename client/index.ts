@@ -4,7 +4,7 @@ import { rl, log, context, hybridDecrypt } from './utils';
 import { login } from './login';
 import { broadcast } from './broadcast';
 
-const socket = io(process.env.WS_ENDPOINT);
+export const socket = io(process.env.WS_ENDPOINT);
 
 socket.on('connect', () => {
     console.log('Connected to server');
@@ -15,11 +15,11 @@ socket.on('connect', () => {
 rl.on('line', (input) => {
     if (input.trim()) {
         if (input.startsWith('/register ')) {
-            register(input, socket);
+            register(input);
         } else if (input.startsWith('/login ')) {
-            login(input, socket);
+            login(input);
         } else {
-            broadcast(input, socket);
+            broadcast(input);
         }
     }
     rl.prompt();
@@ -38,6 +38,10 @@ socket.on('broadcast', (username: string, encryptedMessage: { username: string, 
 
     if (!message) return;
 
-    // log(`${username}: ${privateDecrypt(context.privateKey, Buffer.from(message, 'base64')).toString()}`);
     log(`${username}: ${hybridDecrypt(JSON.parse(message), context.privateKey)}`);
+});
+
+socket.on('new-user', (data: {username: string, publicKey: string}) => {
+    log(`New user registered: ${data.username}`);
+    context.publicKeys.push({ username: data.username, publicKey: data.publicKey });
 });
