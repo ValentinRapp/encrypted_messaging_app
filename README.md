@@ -59,12 +59,6 @@ bun install
 MONGODB_URI=mongodb://localhost:27017/
 ```
 
-**Client** - Create `client/.env`:
-```env
-WS_ENDPOINT=ws://localhost:3000
-HTTP_ENDPOINT=http://localhost:3000
-```
-
 ## Usage
 
 ### Start the Server
@@ -78,7 +72,7 @@ bun run build
 ```bash
 cd client
 bun run build
-./client
+./client [ENDPOINT]
 ```
 
 ### Commands

@@ -1,6 +1,6 @@
 import { generateKeyPairSync } from 'crypto';
 import { context, log } from "./utils";
-import { socket } from './index'
+import { endpoint, socket } from '.'
 
 export const register = async (input: string) => {
     const [_, username, password] = input.split(' ');
@@ -35,7 +35,7 @@ export const register = async (input: string) => {
             context.privateKey = privateKey;
             Bun.write(`keys/${username}.private.pem`, privateKey);
             Bun.write(`keys/${username}.public.pem`, publicKey);
-            context.publicKeys = await fetch(`${process.env.HTTP_ENDPOINT}/public_keys`)
+            context.publicKeys = await fetch(`${endpoint}/public_keys`)
                 .then(res => res.json())
                 .then(data => data as Array<{ username: string, publicKey: string }>);
         } else {

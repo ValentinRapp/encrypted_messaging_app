@@ -13,6 +13,10 @@ if (!process.env.MONGODB_URI) {
 
 const db = new MongoClient(process.env.MONGODB_URI).db("chat");
 
+app.get('/handshake', (req, res) => {
+    res.send('Encrypted Messaging App Handshake');
+});
+
 app.post('/login', async (req, res) => {
     const { username, password } = req.body as { username?: string, password?: string };
 

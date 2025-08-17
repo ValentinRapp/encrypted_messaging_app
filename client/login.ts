@@ -1,6 +1,6 @@
 import { context, log } from "./utils";
 import { fetchMessages } from "./fetch_messages";
-import { socket } from './index'
+import { endpoint } from '.'
 
 export const login = async (input: string) => {
     const [_, username, password] = input.split(' ');
@@ -9,7 +9,7 @@ export const login = async (input: string) => {
         return log('Usage: /login <username> <password>');
     }
 
-    const loginRes = await fetch(`${process.env.HTTP_ENDPOINT}/login`, {
+    const loginRes = await fetch(`${endpoint}/login`, {
         method: 'POST',
         headers: {
             'Content-Type': 'application/json'
@@ -27,7 +27,7 @@ export const login = async (input: string) => {
     context.username = username;
     context.password = password;
     context.privateKey = await Bun.file(`keys/${username}.private.pem`).text();
-    context.publicKeys = await fetch(`${process.env.HTTP_ENDPOINT}/public_keys`)
+    context.publicKeys = await fetch(`${endpoint}/public_keys`)
         .then(res => res.json())
         .then(data => data as Array<{ username: string, publicKey: string }>);
 

@@ -1,3 +1,4 @@
+import { endpoint } from ".";
 import { context, hybridDecrypt, log } from "./utils";
 
 type Message = {
@@ -8,7 +9,7 @@ type Message = {
 
 export const fetchMessages = async () => {
     
-    const response = await fetch(`${process.env.HTTP_ENDPOINT}/messages?username=${context.username}`);
+    const response = await fetch(`${endpoint}/messages?username=${context.username}`);
     
     if (!response.ok) {
         return log(`Failed to fetch messages: ${await response.text()}`);

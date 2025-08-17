@@ -4,10 +4,33 @@ import { rl, log, context, hybridDecrypt } from './utils';
 import { login } from './login';
 import { broadcast } from './broadcast';
 
-export const socket = io(process.env.WS_ENDPOINT);
+export const endpoint = process.argv[2];
+
+if (!endpoint) {
+    console.error('USAGE: ./client [ENDPOINT]');
+    process.exit(1);
+}
+
+console.log(`Connecting to ${endpoint}...`);
+try {
+    const handshakeRes = await fetch(`${endpoint}/handshake`);
+    if (handshakeRes.ok && (await handshakeRes.text()) === 'Encrypted Messaging App Handshake') {
+        process.stdout.write('\x1b[1A\r\x1b[K'); // clear line
+        log('Connected to server');
+    } else {
+        process.stdout.write('\x1b[1A\r\x1b[K'); // clear line
+        log('Failed to connect to server');
+        process.exit(1);
+    }
+} catch (error) {
+    process.stdout.write('\x1b[1A\r\x1b[K'); // clear line
+    log('Failed to connect to server');
+    process.exit(1);
+}
+
+export const socket = io(endpoint);
 
 socket.on('connect', () => {
-    console.log('Connected to server');
     rl.setPrompt('> ');
     rl.prompt();
 });
